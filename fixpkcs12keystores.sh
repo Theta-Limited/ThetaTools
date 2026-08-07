@@ -84,7 +84,7 @@ if [[ -z "$CLIENT_IN" || -z "$TRUST_IN" ]]; then
     exit 1
 fi
 
-for cmd in openssl keytool awk; do
+for cmd in openssl $KEYTOOL awk; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
         echo "ERROR: required command not found: $cmd" >&2
         exit 1
