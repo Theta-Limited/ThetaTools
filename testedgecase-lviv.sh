@@ -2,9 +2,14 @@
 
 API_KEY=$OPENATHENA_API_KEY
 
-curl -X POST 'https://api.openathena.com/api/v1/openathena/locationsimple?apikey=$API_KEY' -H "Content-Type: application/json" -d '
+URL="http://localhost:8000/api/v1/openathena/location?apikey=$API_KEY"
+
+echo "URL is $URL"
+
+curl -X POST $URL -H "Content-Type: application/json" -d '
 {"GPS Latitude" : "51.27215627088366",
 "GPS Longitude" : "26.116371487964436",
+"dataset" : "eudtm",
 "Focal Length" : "6.72",
 "ImageWidth" :  "4032",
 "ImageHeight" : "3024",

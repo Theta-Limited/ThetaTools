@@ -15,5 +15,7 @@
     "xprop": "0.25",
     "ImageWidth": "4032",
     "Focal Length 35": "24.0",
-    "Camera:Roll": "0.0"
+    "Camera:Roll": "0.0",
+    "timestamp_iso8601": "2025-08-10T09:12:00-04:00",
+    "request_uid": "666"
 }
