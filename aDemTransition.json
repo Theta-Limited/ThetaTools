@@ -1,0 +1,16 @@
+{
+    "ImageName": "demtransition-image.json -- should result in ~3 dem transitions during resolveTarget",
+    "tiff:Make" : "DJI",
+    "tiff:Model" : "FC8482",
+    "GPS Latitude" : "34.07757222222222",
+    "GPS Longitude" : "-84.55486111111111",
+    "GPS Altitude" : "1600.0",
+    "Focal Length" : "6.72",
+    "Focal Length 35" : "24.0",
+    "ImageWidth" : "4032",
+    "ImageHeight" : "3024",
+    "Camera:Roll" : "0.0",
+    "drone:GimbalPitchDegree" : "2.2",
+    "drone:GimbalYawDegree" : "0.0",
+    "Date/Time Original" : "2024:06:21 09:15:00"
+}
