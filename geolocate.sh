@@ -24,7 +24,8 @@ fi
 
 URL="http://$HOST:$PORT/api/v1/openathena/$ENDPOINT?apikey=$API_KEY"
 
-CURL_CMD="curl -s -X POST -H 'Content-Type: application/json' -d @${JSON_FILE} '$URL' "
+# CURL_CMD="curl -s -X POST -H 'Content-Type: application/json' -d @${JSON_FILE} '$URL' "
+CURL_CMD="curl -fsS -X POST -H 'Content-Type: application/json' -d @${JSON_FILE} '$URL' "
 
 output=$(eval $CURL_CMD)
 exitcode=$?

@@ -13,38 +13,51 @@ HOST=$2
 PORT=$3
 ITERATIONS=$4
 
-# run the geolocate script one time to get image cached and
-# to make sure DEM is downloaded and in cache
-STATUS=$("./geolocate.sh" "$JSON_FILE" "$HOST" "$PORT" > /dev/null 2>/dev/null)
-RC=$?
-if [[ $RC -ne 0 ]]; then
-  echo "ERROR: test call failed (exit code $RC)" >&2
-  exit $RC
-fi
-echo "Test call completed; starting iterations"
+# Warm up the JVM and populate the DEM cache
+WARMUP=50
 
-# record start time in milliseconds
-START=$(date +%s%3N)
+echo "Performing $WARMUP warm-up queries..." >&2
 
-for i in $(seq 1 "$ITERATIONS"); do
+for ((i=1; i<=WARMUP; i++)); do
+    ./geolocate.sh "$JSON_FILE" "$HOST" "$PORT" > /dev/null
+    RC=$?
 
-  # invoke your curl-wrapper; it must output only the HTTP status code
-  STATUS=$("./geolocate.sh" "$JSON_FILE" "$HOST" "$PORT" > /dev/null 2>/dev/null)
-  RC=$?
-  if [[ $RC -ne 0 ]]; then
-    echo "ERROR: iteration $i failed (exit code $RC)" >&2
-    exit $RC
-  fi 
-
-  # emit CSV line
-  # echo "$i,$STATUS,$ELAPSED"
+    if [[ $RC -ne 0 ]]; then
+        echo "ERROR: warm-up query $i failed" >&2
+        exit $RC
+    fi
 done
 
-# record end time & compute elapsed
-END=$(date +%s%3N)
-TOTAL_ELAPSED=$((END - START))
-AVG=$(echo "scale=2; $TOTAL_ELAPSED / $ITERATIONS" | bc)
+echo "Starting $ITERATIONS measured queries..." >&2
 
-echo "Total elapsed: $TOTAL_ELAPSED ms"
-echo "Avg time: $AVG ms"
+# CSV header
+echo "iteration,start_epoch_us,elapsed_us"
 
+TOTAL_US=0
+
+for ((i=1; i<=ITERATIONS; i++)); do
+
+    START_US=${EPOCHREALTIME/./}
+
+    ./geolocate.sh "$JSON_FILE" "$HOST" "$PORT" > /dev/null
+    RC=$?
+
+    END_US=${EPOCHREALTIME/./}
+
+    if [[ $RC -ne 0 ]]; then
+        echo "ERROR: iteration $i failed" >&2
+        exit $RC
+    fi
+
+    ELAPSED_US=$((END_US - START_US))
+    TOTAL_US=$((TOTAL_US + ELAPSED_US))
+
+    echo "$i,$START_US,$ELAPSED_US"
+done
+
+# Report summary to stderr to keep CSV clean
+awk -v total="$TOTAL_US" -v n="$ITERATIONS" \
+    'BEGIN {
+        printf "Total request time: %.2f ms\n", total / 1000
+        printf "Avg time: %.3f ms\n", total / n / 1000
+    }' >&2
