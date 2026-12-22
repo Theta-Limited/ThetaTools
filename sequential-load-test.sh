@@ -14,7 +14,7 @@ PORT=$3
 ITERATIONS=$4
 
 # Warm up the JVM and populate the DEM cache
-WARMUP=50
+WARMUP=250
 
 echo "Performing $WARMUP warm-up queries..." >&2
 

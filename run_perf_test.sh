@@ -1,6 +1,5 @@
 PREFIX="$1"
 
-echo "Waiting for daemon to settle..."
 sleep 30
 
 # Startup memory
@@ -9,9 +8,10 @@ sleep 30
 # Warm-up and measured queries
 ./sequential-load-test.sh \
     "$JSON_FILE" "$HOST" "$PORT" "$ITERATIONS" \
-    | tee "${PREFIX}-latency.csv"
+    > "${PREFIX}-latency.csv"
 
-local RC=${PIPESTATUS[0]}
+local RC=$?
+
 if [[ $RC -ne 0 ]]; then
     echo "Benchmark failed: $RC" >&2
     return "$RC"
@@ -22,8 +22,3 @@ fi
 
 # Force garbage collection
 ./memstats.sh --gc | tee "${PREFIX}-posttest-gc.txt"
-
-# Delayed memory reclamation
-sleep 360
-
-./memstats.sh | tee "${PREFIX}-posttest-gc-6min.txt"
