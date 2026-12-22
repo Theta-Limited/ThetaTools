@@ -18,7 +18,8 @@ usage()
 
 PID=""
 DO_GC=false
-JCMD="/usr/java/latest/bin/jcmd"
+# JCMD="/usr/java/latest/bin/jcmd"
+JCMD="/usr/bin/jcmd"
 
 for arg in "$@"; do
     case "$arg" in
